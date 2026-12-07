@@ -196,8 +196,11 @@ export function upsertFeedItems(feedId: string, items: IncomingFeedItem[]): numb
 // below older unread ones, and the total-entries cap (pruneOldFeedItems) then pruned those newer
 // items, so after "mark all read" recent articles were missing. datetime() normalizes ISO
 // published_at and SQLite-style fetched_at so items without a publish date still sort by time.
+// MIN() clamps a publish date that is later than the fetch time (some feeds use an event date in
+// the future) to the fetch time; otherwise that item stays at the top and is never pruned.
+// Scalar MIN() returns NULL when published_at is NULL, so COALESCE still falls back to fetched_at.
 const ITEM_ORDER_BY =
-  'COALESCE(datetime(published_at), datetime(fetched_at)) DESC, datetime(fetched_at) DESC'
+  'COALESCE(MIN(datetime(published_at), datetime(fetched_at)), datetime(fetched_at)) DESC, datetime(fetched_at) DESC'
 
 export function listFeedItems(feedId: string): FeedItem[] {
   const db = getDb()
@@ -287,7 +290,11 @@ export function pruneExpiredFeedItems(maxAgeDays: number): number {
 
   const expiredIds = rows
     .filter((row) => {
-      const time = new Date(row.published_at ?? row.fetched_at).getTime()
+      // fetched_at is SQLite UTC text ("YYYY-MM-DD HH:MM:SS"); make it ISO so it parses as UTC.
+      const fetchedTime = new Date(`${row.fetched_at.replace(' ', 'T')}Z`).getTime()
+      const publishedTime = row.published_at ? new Date(row.published_at).getTime() : NaN
+      // A publish date later than the fetch time is a future date; use the fetch time instead.
+      const time = Number.isNaN(publishedTime) ? fetchedTime : Math.min(publishedTime, fetchedTime)
       return !Number.isNaN(time) && time < cutoff
     })
     .map((row) => row.id)
