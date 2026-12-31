@@ -1,14 +1,13 @@
+# The library, settings and the key of the API keys. Never commit this.
+/data
+/target
 node_modules
 dist
-out
 .DS_Store
 Thumbs.db
-.eslintcache
 *.tsbuildinfo
 *.log*
 .env
 .env.*
-.e2e-shots*
-.e2e-userdata*
 Read-App-First-Message.md
 Read-App-Approved-Plan.md
