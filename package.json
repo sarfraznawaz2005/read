@@ -29,7 +29,6 @@
     "@mozilla/readability": "^0.6.0",
     "ai": "7",
     "dompurify": "^3.4.15",
-    "electron-window-state": "^5.0.3",
     "fast-xml-parser": "^5.11.1",
     "hast-util-sanitize": "^5.0.0",
     "highlight.js": "^11.12.0",

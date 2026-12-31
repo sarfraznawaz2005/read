@@ -1,6 +1,5 @@
 import { app, BrowserWindow, Menu } from 'electron'
 import { join } from 'path'
-import windowStateKeeper from 'electron-window-state'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { initDb } from './db'
@@ -23,6 +22,7 @@ import {
   registerEmbeddedViewHandlers
 } from './embeddedView'
 import { setMainWindow } from './windowRegistry'
+import { loadWindowState } from './windowState'
 import { DESKTOP_USER_AGENT } from './userAgent'
 
 function isHttpUrl(url: string): boolean {
@@ -68,13 +68,10 @@ process.on('uncaughtException', (error) => {
 let mainWindow: BrowserWindow | null = null
 
 function createWindow(): void {
-  const windowState = windowStateKeeper({ defaultWidth: 1100, defaultHeight: 720 })
+  const windowState = loadWindowState('window-state.json', { width: 1100, height: 720 })
 
   const win = new BrowserWindow({
-    x: windowState.x,
-    y: windowState.y,
-    width: windowState.width,
-    height: windowState.height,
+    ...windowState.bounds,
     show: false,
     autoHideMenuBar: true,
     icon,
@@ -88,25 +85,10 @@ function createWindow(): void {
 
   const startMinimized = getSettings().startMinimized
 
-  // windowState.manage() calls win.maximize() when the window was last closed
-  // maximized, which forces a show:false window to appear immediately on Windows,
-  // and calling win.hide() afterward stops 'ready-to-show' from ever firing.
-  // Stub out maximize() while starting minimized so it never runs while hidden -
-  // the deferred 'show' listener below re-applies it once the window is actually shown.
-  let pendingMaximize = false
-  if (startMinimized) {
-    pendingMaximize = windowState.isMaximized
-    const realMaximize = win.maximize.bind(win)
-    win.maximize = () => {}
-    windowState.manage(win)
-    win.maximize = realMaximize
-  } else {
-    windowState.manage(win)
-  }
+  windowState.track(win)
 
-  win.once('show', () => {
-    if (pendingMaximize) win.maximize()
-  })
+  // Waits for the first show so that starting minimized to the tray stays hidden.
+  win.once('show', () => windowState.restoreMode(win))
 
   win.on('ready-to-show', () => {
     if (startMinimized) {

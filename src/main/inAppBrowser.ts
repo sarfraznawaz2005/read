@@ -2,6 +2,7 @@ import { BrowserWindow, WebContentsView, ipcMain, clipboard, shell } from 'elect
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import type { BrowserChromeState } from '@shared/types'
+import { loadWindowState } from './windowState'
 
 const TOOLBAR_HEIGHT = 40
 
@@ -82,9 +83,10 @@ export function openInAppBrowser(url: string, parent: BrowserWindow | null): voi
   if (!isHttpUrl(url)) return
   registerControlHandlers()
 
+  const windowState = loadWindowState('browser-window-state.json', { width: 1100, height: 750 })
+
   const win = new BrowserWindow({
-    width: 1100,
-    height: 750,
+    ...windowState.bounds,
     parent: parent ?? undefined,
     title: 'Read!',
     autoHideMenuBar: true,
@@ -97,8 +99,11 @@ export function openInAppBrowser(url: string, parent: BrowserWindow | null): voi
     }
   })
 
+  windowState.track(win)
+
   win.once('ready-to-show', () => {
     win.show()
+    windowState.restoreMode(win)
   })
 
   const view = new WebContentsView({
