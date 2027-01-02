@@ -8,7 +8,7 @@ use windows::{
     core::{HSTRING, IInspectable, Result},
 };
 
-pub const APP_ID: &str = "com.readapp.desktop.rust";
+pub const APP_ID: &str = "com.readapp.desktop";
 
 fn set(key: &str, name: &str, value: &str) {
     let value = HSTRING::from(value);
@@ -27,11 +27,11 @@ fn set(key: &str, name: &str, value: &str) {
 /// Windows shows this name and picture with the notifications.
 pub fn register(icon: &Path) {
     let key = format!("Software\\Classes\\AppUserModelId\\{APP_ID}");
-    set(&key, "DisplayName", "Read! (Rust)");
+    set(&key, "DisplayName", "Read!");
     set(&key, "IconUri", &icon.to_string_lossy());
 }
 
-/// Its own entry: the original app's entry stays as it is.
+/// The entry that Windows runs at sign-in.
 pub fn start_with_windows(on: bool) {
     const RUN: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
     if on {

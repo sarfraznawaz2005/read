@@ -38,7 +38,7 @@ pub fn host_window(parent: HWND) -> HWND {
     unsafe {
         CreateWindowExW(
             WINDOW_EX_STYLE(0),
-            w!("ReadRustHost"),
+            w!("ReadAppHost"),
             None,
             WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN,
             0,
@@ -556,8 +556,8 @@ pub fn register_classes(icon: HICON, white: HBRUSH) {
     unsafe extern "system" fn host_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
         unsafe { DefWindowProcW(hwnd, msg, wp, lp) }
     }
-    win::register(w!("ReadRustSite"), proc, icon, white);
-    win::register(w!("ReadRustHost"), host_proc, HICON::default(), white);
+    win::register(w!("ReadAppSite"), proc, icon, white);
+    win::register(w!("ReadAppHost"), host_proc, HICON::default(), white);
 }
 
 impl Window {
@@ -566,7 +566,7 @@ impl Window {
         let hwnd = unsafe {
             CreateWindowExW(
                 WINDOW_EX_STYLE(0),
-                w!("ReadRustSite"),
+                w!("ReadAppSite"),
                 w!("Read!"),
                 WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
                 x,

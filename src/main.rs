@@ -59,7 +59,7 @@ fn main() {
         .chars()
         .map(|c| if c.is_alphanumeric() { c } else { '_' })
         .collect();
-    let mutex = unsafe { CreateMutexW(None, false, &HSTRING::from(format!("ReadRust-{name}"))) };
+    let mutex = unsafe { CreateMutexW(None, false, &HSTRING::from(format!("ReadApp-{name}"))) };
     let running = unsafe { GetLastError() } == ERROR_ALREADY_EXISTS;
     if let Some(what) = ["--import-from-electron", "--import-sites"].into_iter().find(|n| args.iter().any(|a| a == n)) {
         let _ = unsafe { AttachConsole(ATTACH_PARENT_PROCESS) };
@@ -82,7 +82,7 @@ fn main() {
         unsafe {
             // The first copy may still be starting.
             let window = (0..100).find_map(|_| {
-                let found = FindWindowW(w!("ReadRust"), None).ok();
+                let found = FindWindowW(w!("ReadApp"), None).ok();
                 if found.is_none() {
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }

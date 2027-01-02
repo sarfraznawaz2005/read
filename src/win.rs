@@ -63,11 +63,11 @@ pub fn init_queue() -> Result<()> {
             _ => unsafe { DefWindowProcW(hwnd, msg, wp, lp) },
         }
     }
-    register(w!("ReadRustQueue"), proc, HICON::default(), HBRUSH::default());
+    register(w!("ReadAppQueue"), proc, HICON::default(), HBRUSH::default());
     let hwnd = unsafe {
         CreateWindowExW(
             WINDOW_EX_STYLE(0),
-            w!("ReadRustQueue"),
+            w!("ReadAppQueue"),
             None,
             WINDOW_STYLE(0),
             0,

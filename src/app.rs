@@ -459,13 +459,13 @@ pub fn run(data: PathBuf) -> Result<(), String> {
         .into_rgba8();
     let big = win::icon(&image::imageops::resize(&picture, 48, 48, image::imageops::FilterType::Lanczos3));
     let white = HBRUSH(unsafe { GetStockObject(WHITE_BRUSH) }.0);
-    win::register(w!("ReadRust"), main_proc, big, white);
+    win::register(w!("ReadApp"), main_proc, big, white);
     sites::register_classes(big, white);
     let (place, [x, y, width, height]) = Place::load(data.join("window-state.json"), 1100, 720);
     let hwnd = unsafe {
         CreateWindowExW(
             WINDOW_EX_STYLE(0),
-            w!("ReadRust"),
+            w!("ReadApp"),
             w!("Read!"),
             WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
             x,
